@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MonStream - Plateforme Vidéo</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #141414;
+            color: #ffffff;
+        }
+        header {
+            background-color: #000000;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #222;
+        }
+        .logo { color: #e50914; font-size: 1.8rem; font-weight: bold; text-transform: uppercase; }
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        
+        /* Lecteur principal */
+        .player-section { margin-bottom: 40px; }
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%; /* Ratio 16:9 */
+            height: 0;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+        .video-wrapper video, .video-wrapper iframe {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%; border: none;
+        }
+        .video-info { margin-top: 15px; }
+        .video-info h1 { font-size: 1.5rem; margin-bottom: 5px; }
+        .video-info p { color: #aaa; font-size: 0.95rem; }
+
+        /* Catalogue */
+        h2 { margin-bottom: 15px; font-size: 1.3rem; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: #1f1f1f;
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover { transform: scale(1.04); box-shadow: 0 5px 15px rgba(229, 9, 20, 0.3); }
+        .card img { width: 100%; height: 130px; object-fit: cover; display: block; }
+        .card-body { padding: 12px; }
+        .card-title { font-weight: bold; font-size: 1rem; margin-bottom: 4px; }
+        .card-meta { font-size: 0.8rem; color: #888; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">MonStream</div>
+    <div>Catalogue Libre</div>
+</header>
+
+<div class="container">
+    <!-- Zone de lecture -->
+    <div class="player-section">
+        <div class="video-wrapper" id="player-container">
+            <video id="main-player" controls poster="https://blender.org">
+                <source src="https://googleapis.com" type="video/mp4">
+                Votre navigateur ne supporte pas la lecture vidéo.
+            </video>
+        </div>
+        <div class="video-info">
+            <h1 id="video-title">Big Buck Bunny (2008)</h1>
+            <p id="video-desc">Court-métrage d'animation open-source réalisé par la Fondation Blender.</p>
+        </div>
+    </div>
+
+    <!-- Grille des vidéos -->
+    <h2>À découvrir</h2>
+    <div class="grid" id="video-grid"></div>
+</div>
+
+<script>
+    // Liste de vos vidéos (remplacez les liens par vos propres fichiers MP4 ou liens YouTube/Vimeo embed)
+    const videos = [
+        {
+            title: "Big Buck Bunny",
+            meta: "Animation • 10 min",
+            desc: "Court-métrage d'animation open-source réalisé par la Fondation Blender.",
+            thumb: "https://blender.org",
+            type: "mp4",
+            src: "https://googleapis.com"
+        },
+        {
+            title: "Sintel",
+            meta: "Fantastique • 15 min",
+            desc: "Une jeune femme part à la recherche d'un dragon qu'elle a recueilli.",
+            thumb: "https://blender.org",
+            type: "mp4",
+            src: "https://googleapis.com"
+        },
+        {
+            title: "Tears of Steel",
+            meta: "Science-Fiction • 12 min",
+            desc: "Un groupe de guerriers et de scientifiques tente de sauver le monde à Amsterdam.",
+            thumb: "https://blender.org",
+            type: "mp4",
+            src: "https://googleapis.com"
+        }
+    ];
+
+    const grid = document.getElementById('video-grid');
+    const playerContainer = document.getElementById('player-container');
+    const titleEl = document.getElementById('video-title');
+    const descEl = document.getElementById('video-desc');
+
+    // Génération des cartes
+    videos.forEach(video => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+            <img src="${video.thumb}" alt="${video.title}">
+            <div class="card-body">
+                <div class="card-title">${video.title}</div>
+                <div class="card-meta">${video.meta}</div>
+            </div>
+        `;
+        card.onclick = () => loadVideo(video);
+        grid.appendChild(card);
+    });
+
+    // Changement de vidéo au clic
+    function loadVideo(video) {
+        titleEl.textContent = video.title;
+        descEl.textContent = video.desc;
+        if (video.type === 'mp4') {
+            playerContainer.innerHTML = `
+                <video controls autoplay>
+                    <source src="${video.src}" type="video/mp4">
+                </video>`;
+        } else if (video.type === 'iframe') {
+            playerContainer.innerHTML = `<iframe src="${video.src}" allowfullscreen></iframe>`;
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
